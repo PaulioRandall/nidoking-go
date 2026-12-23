@@ -3,7 +3,7 @@
 Go package providing string search and replacement with a focus on line operations.
 
 ```go
-import "github.com/PaulioRandall/nidoking"
+import "github.com/PaulioRandall/nidoking-go"
 
 func Example() {
 	columns := []string{
