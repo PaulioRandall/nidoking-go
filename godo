@@ -1,0 +1,105 @@
+#!/bin/bash
+
+set -e
+tabs -2
+
+if [[ "$1" == "--noclear" ]]; then
+	shift
+else
+	clear
+fi
+
+printUsage() {
+	println "Usage:"
+	println "\t" "Terminal is cleared unless '--noclear' flag is provided."
+	println "\t" "./godo [--noclear] [help]    " "\t\t" "Print usage"
+	println "\t" "./godo [--noclear] docs | doc" "\t\t" "Start documentation server"
+	println "\t" "./godo [--noclear] clean     " "\t\t" "Clean Go caches"
+	println "\t" "./godo [--noclear] tidy      " "\t\t" "Tidy Go mod"
+	println "\t" "./godo [--noclear] fmt       " "\t\t" "Format all Go code"
+	println "\t" "./godo [--noclear] test      " "\t\t" "tidy -> format -> test -> vet"
+	println "\t" "./godo [--noclear] audit     " "\t\t" "tidy -> format -> test -> vet"
+}
+
+println() {
+	for s in "$@"
+	do
+		printf "$s"
+	done
+	printf "\\n"
+}
+
+runCmd() {
+	println "$1"
+	$1
+}
+
+godoDocs() {
+	runCmd "godoc -http=:3001 -notes='TODO'"
+}
+
+godoClean() {
+	runCmd "go clean -cache -testcache"
+}
+
+godoTidy() {
+	runCmd "go mod tidy"
+}
+
+godoFormat() {
+	runCmd "go fmt ./..."
+}
+
+godoTest() {
+	runCmd "go test ./... -timeout 4s"
+}
+
+godoVet() {
+	runCmd "go vet ./..."
+}
+
+if [[ "$1" == "" || "$1" == "help" ]]; then
+	printUsage
+	exit 0
+fi
+
+if [[ "$1" == "doc"  || "$1" == "docs" ]]; then
+	godoDocs
+	exit 0
+fi
+
+if [[ "$1" == "clean" ]]; then
+	godoClean
+	exit 0
+fi
+
+if [[ "$1" == "tidy" ]]; then
+	godoTidy
+	exit 0
+fi
+
+if [[ "$1" == "fmt" ]]; then
+	godoFormat
+	exit 0
+fi
+
+if [[ "$1" == "test" ]]; then
+	godoTidy
+	godoFormat
+	godoTest
+	godoVet
+	exit 0
+fi
+
+if [[ "$1" == "audit" ]]; then
+	godoTidy
+	godoFormat
+	godoTest
+	godoVet
+	exit 0
+fi
+
+println "I don't understand the option '$1'."
+printUsage
+exit 1
+
